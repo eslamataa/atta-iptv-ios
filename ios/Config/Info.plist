@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleURLTypes</key>
+<array><dict>
+  <key>CFBundleURLName</key><string>com.attaproductlabs.iptv.ios.identity</string>
+  <key>CFBundleURLSchemes</key><array><string>atta-ai-iptv-ios</string></array>
+</dict></array>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleLocalizations</key><array><string>en</string><string>ar</string></array>
+<key>CFBundleDisplayName</key><string>ATTA AI IPTV</string>
+<key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+<key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+<key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+<key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>UILaunchScreen</key><dict><key>UIColorName</key><string>Launch</string></dict>
+<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
+<key>UIInterfaceOrientation~ipad</key><string>UIInterfaceOrientationLandscapeRight</string>
+<key>UISupportedInterfaceOrientations~ipad</key><array><string>UIInterfaceOrientationLandscapeRight</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationPortraitUpsideDown</string></array>
+<key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+<key>UIBackgroundModes</key><array><string>audio</string></array>
+<key>NSMicrophoneUsageDescription</key><string>Use the microphone only when you tap voice search. ATTA does not store the audio.</string>
+<key>NSSpeechRecognitionUsageDescription</key><string>Transcribe your search or question on this device. You can type instead.</string>
+<key>NSLocalNetworkUsageDescription</key><string>Find a Google Cast TV or connect to ATTA on your Wi-Fi to share playback, favorites and progress.</string>
+<key>NSBonjourServices</key><array><string>_googlecast._tcp</string><string>_CC1AD845._googlecast._tcp</string></array>
+<key>NSCameraUsageDescription</key><string>Scan a one-time ATTA code to link a computer or watch a local broadcast. The camera image stays on this device.</string>
+<key>NSPhotoLibraryAddUsageDescription</key><string>Save a frame or clip you create from an authorized video to your Photos library.</string>
+<key>NSAppTransportSecurity</key>
+<dict>
+    <key>NSAllowsLocalNetworking</key><true/>
+    <key>NSExceptionDomains</key>
+    <dict>
+        <key>10.0.0.0/8</key><dict><key>NSExceptionAllowsInsecureHTTPLoads</key><true/></dict>
+        <key>172.16.0.0/12</key><dict><key>NSExceptionAllowsInsecureHTTPLoads</key><true/></dict>
+        <key>192.168.0.0/16</key><dict><key>NSExceptionAllowsInsecureHTTPLoads</key><true/></dict>
+    </dict>
+</dict>
+</dict></plist>

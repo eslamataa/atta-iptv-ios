@@ -1,0 +1,46 @@
+{
+  "identifier": "4B5E723C-F625-4767-A613-F23559338C2A",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "91000001",
+      "localizations": [],
+      "name": "Player access",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "10.00",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "91000002",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "One year of the ATTA player for up to three devices.",
+              "displayName": "ATTA Annual",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.attaproductlabs.iptv.ios.annual3",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Annual access",
+          "subscriptionGroupID": "91000001",
+          "type": "RecurringSubscription",
+          "winBackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

@@ -1,0 +1,6 @@
+ios/DerivedData/
+ios/BuildOutput/
+ios/AttaPlayer.xcodeproj/
+ios/CastResources/
+ios/available.json
+.DS_Store

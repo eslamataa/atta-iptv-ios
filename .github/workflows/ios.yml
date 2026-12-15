@@ -1,0 +1,61 @@
+name: ATTA iOS verification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-release-check
+  cancel-in-progress: false
+jobs:
+  device:
+    name: Device build and iOS simulator
+    if: github.repository == 'eslamataa/atta-iptv-ios' && github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 24
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      ATTA_TEST_LINK: '0'
+      ATTA_TEST_DESKTOP: '0'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Resolve XcodeGen and public verification data
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then brew install xcodegen; fi
+          bash ios/Tools/verify-input.sh
+      - name: Run simulator tests and verify unsigned device build
+        run: bash ios/Tools/validate.sh
+      - name: Encrypt the unsigned app for the publisher
+        env:
+          BUILD_RECIPIENT: ${{ vars.ATTA_BUILD_RECIPIENT }}
+        run: swift ios/Tools/Transfer.swift
+      - name: Keep encrypted build for one day
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: ATTA-iOS-validation
+          path: |
+            ios/BuildOutput/ATTA-iOS.sealed
+            ios/BuildOutput/SHA256SUMS.txt
+          retention-days: 1
+          if-no-files-found: error
+  store:
+    name: Local StoreKit transactions on iOS 18.5
+    if: github.repository == 'eslamataa/atta-iptv-ios' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 18
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      ATTA_STORE_ONLY: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check purchase, renewal and refund in the simulator
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then brew install xcodegen; fi
+          bash ios/Tools/verify-input.sh
+          bash ios/Tools/validate.sh

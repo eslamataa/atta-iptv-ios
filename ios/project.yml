@@ -1,0 +1,101 @@
+name: AttaPlayer
+packages:
+  GoogleCastSDK:
+    url: https://github.com/googlecast/google-cast-ios-sdk.git
+    exactVersion: 4.8.6
+options:
+  bundleIdPrefix: com.attaproductlabs
+  minimumXcodeGenVersion: 2.42.0
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "3"
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: targeted
+    TARGETED_DEVICE_FAMILY: "1,2"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    SUPPORTS_MACCATALYST: NO
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEVELOPMENT_LANGUAGE: en
+targets:
+  AttaPlayer:
+    type: application
+    platform: iOS
+    sources:
+      - path: Player
+      - path: Resources
+      - path: CastResources/GoogleCastCoreResources.bundle
+        type: file
+        buildPhase: resources
+      - path: CastResources/GoogleCastOptionalUIResources.bundle
+        type: file
+        buildPhase: resources
+      - path: CastResources/GoogleCastUIResources.bundle
+        type: file
+        buildPhase: resources
+      - path: CastResources/GoogleSansBold.bundle
+        type: file
+        buildPhase: resources
+      - path: CastResources/GoogleSansMedium.bundle
+        type: file
+        buildPhase: resources
+      - path: CastResources/GoogleSansRegular.bundle
+        type: file
+        buildPhase: resources
+      - path: CastResources/MaterialDialogs.bundle
+        type: file
+        buildPhase: resources
+    dependencies:
+      - package: GoogleCastSDK
+        product: GoogleCastStatic
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.attaproductlabs.iptv.ios
+        PRODUCT_NAME: AttaPlayer
+        SWIFT_OBJC_BRIDGING_HEADER: Player/AudioBridge.h
+        CLANG_ENABLE_OBJC_ARC: YES
+        OTHER_LDFLAGS: "$(inherited) -ObjC -lc++"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Config/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/Player.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_EMIT_LOC_STRINGS: NO
+    attributes:
+      SystemCapabilities:
+        com.apple.SignInWithApple:
+          enabled: 1
+        com.apple.InAppPurchase:
+          enabled: 1
+  AttaPlayerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+      - path: Tools/LocalLicense.storekit
+        buildPhase: resources
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.attaproductlabs.iptv.ios.tests
+    dependencies:
+      - target: AttaPlayer
+schemes:
+  AttaPlayer:
+    build:
+      targets:
+        AttaPlayer: all
+        AttaPlayerTests: [test]
+    run:
+      config: Debug
+      storeKitConfiguration: Tools/LocalLicense.storekit
+    test:
+      config: Debug
+      targets:
+        - AttaPlayerTests
+    archive:
+      config: Release

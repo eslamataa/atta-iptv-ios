@@ -1,0 +1,5 @@
+"NSLocalNetworkUsageDescription" = "ابحث عن تلفزيون Google Cast أو اربط ATTA بالكمبيوتر على نفس الواي فاي لمشاركة المشاهدة ومزامنة المفضلة ومواضع الاستكمال.";
+"NSCameraUsageDescription" = "استخدم الكاميرا لمسح رمز ATTA لربط الكمبيوتر أو استقبال بث محلي. صورة الكاميرا تفضل على جهازك.";
+"NSPhotoLibraryAddUsageDescription" = "احفظ في الصور لقطة أو مقطع من فيديو عندك إذن باستخدامه.";
+"NSMicrophoneUsageDescription" = "يُستخدم الميكروفون لما تضغط على زر البحث الصوتي فقط. التطبيق لا يحتفظ بالصوت.";
+"NSSpeechRecognitionUsageDescription" = "حوّل البحث أو السؤال لنص على الجهاز نفسه. تقدر تكتب بدل الصوت.";
