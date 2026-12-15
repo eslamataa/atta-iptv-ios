@@ -70,12 +70,22 @@ final class BroadcastController:ObservableObject {
                 guard !Task.isCancelled,try await !item.asset.load(.hasProtectedContent) else { throw Problem("capture") }
                 let videoTrack = try await item.asset.loadTracks(withMediaType:.video).first
                 let transform = try await videoTrack?.load(.preferredTransform) ?? .identity
-                let track = try await item.asset.loadTracks(withMediaType:.audio).first
+                var tracks = [AVAssetTrack]()
+                if !videoOnly { tracks = try await item.asset.loadTracks(withMediaType:.audio) }
                 try Task.checkCancellation()
                 guard identity == fresh,app.active,player.currentItem === item,app.library.link?.id == link.id else { return }
                 let writer = try SegmentEncoder(quality:height,withAudio:!videoOnly,orientation:transform)
                 encoder = writer
                 if !videoOnly {
+                    let track: AVAssetTrack?
+                    if #available(iOS 27.0, *),
+                       (item.asset as? AVURLAsset)?.url.pathExtension.lowercased() == "m3u8" {
+                        // HLS can switch renditions while broadcasting.
+                        track = nil
+                    } else {
+                        let audible = item.tracks.first { $0.isEnabled && $0.assetTrack?.mediaType == .audio }
+                        track = audible?.assetTrack ?? (tracks.count == 1 ? tracks.first : nil)
+                    }
                     guard let bridge = ATTAAudioBridge(track:track),let mix = bridge.mix else { throw Problem("no_audio") }
                     tap = bridge
                     oldMix = item.audioMix

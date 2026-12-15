@@ -110,8 +110,19 @@ final class MediaPipelineTests:XCTestCase {
         let audio = try await asset.loadTracks(withMediaType:.audio)
         let track = try XCTUnwrap(audio.first)
         let bridge = try XCTUnwrap(ATTAAudioBridge(track:track))
+        let mix = try XCTUnwrap(bridge.mix)
+        XCTAssertEqual(mix.inputParameters.count,1)
+        XCTAssertEqual(mix.inputParameters.first?.trackID,track.trackID)
+        let session = AVAudioSession.sharedInstance()
+        let oldCategory = session.category, oldMode = session.mode, oldOptions = session.categoryOptions
+        try session.setCategory(.playback,mode:.moviePlayback)
+        defer {
+            try? session.setActive(false,options:.notifyOthersOnDeactivation)
+            try? session.setCategory(oldCategory,mode:oldMode,options:oldOptions)
+        }
+        try session.setActive(true)
         let item = AVPlayerItem(asset:asset)
-        item.audioMix = try XCTUnwrap(bridge.mix)
+        item.audioMix = mix
         let player = AVPlayer(playerItem:item)
         defer { player.pause();player.replaceCurrentItem(with:nil) }
         player.play()
@@ -121,7 +132,7 @@ final class MediaPipelineTests:XCTestCase {
             if total > 4000 { break }
             try await Task.sleep(for:.milliseconds(30))
         }
-        XCTAssertGreaterThan(total,4000)
+        XCTAssertGreaterThan(total,4000,"rate \(player.rate), playback time \(player.currentTime().seconds), dropped \(bridge.lostBuffers), audio routes \(session.currentRoute.outputs.count)")
         XCTAssertTrue(item.status == .readyToPlay)
     }
 }

@@ -92,14 +92,18 @@ static void tapProcess(MTAudioProcessingTapRef tap,CMItemCount n,MTAudioProcessi
     };
     MTAudioProcessingTapRef tap = NULL;
     if (MTAudioProcessingTapCreate(kCFAllocatorDefault,&callbacks,kMTAudioProcessingTapCreationFlag_PostEffects,&tap) != noErr || !tap) return nil;
+    // A file with a concrete audio track needs its own tap. Reserve the
+    // aggregate mix for streaming items without a stable track identifier.
     AVMutableAudioMixInputParameters *params = nil;
+    if (track) {
+        params = [AVMutableAudioMixInputParameters audioMixInputParametersWithTrack:track];
+    }
 #if __IPHONE_OS_VERSION_MAX_ALLOWED >= 270000
-    if (@available(iOS 27.0,*)) {
+    else if (@available(iOS 27.0,*)) {
         params = [AVMutableAudioMixInputParameters audioMixInputParameters];
         params.trackID = AVAudioMixInputParametersTrackMixID;
-    } else
+    }
 #endif
-    if (track) { params = [AVMutableAudioMixInputParameters audioMixInputParametersWithTrack:track]; }
     if (!params) { CFRelease(tap);return nil; }
     params.audioTapProcessor = tap;
     CFRelease(tap);
