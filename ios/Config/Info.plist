@@ -24,6 +24,7 @@
 <key>UIBackgroundModes</key><array><string>audio</string></array>
 <key>NSMicrophoneUsageDescription</key><string>Use the microphone only when you tap voice search. ATTA does not store the audio.</string>
 <key>NSSpeechRecognitionUsageDescription</key><string>Transcribe your search or question on this device. You can type instead.</string>
+<key>NSBluetoothAlwaysUsageDescription</key><string>When you choose a device to play a video, Google Cast may use Bluetooth to find compatible TVs and receivers nearby.</string>
 <key>NSLocalNetworkUsageDescription</key><string>Find a Google Cast TV or connect to ATTA on your Wi-Fi to share playback, favorites and progress.</string>
 <key>NSBonjourServices</key><array><string>_googlecast._tcp</string><string>_CC1AD845._googlecast._tcp</string></array>
 <key>NSCameraUsageDescription</key><string>Scan a one-time ATTA code to link a computer or watch a local broadcast. The camera image stays on this device.</string>

@@ -56,6 +56,30 @@ for framework in "$deviceApp"/Frameworks/*.framework; do
 done
 test -f "$deviceApp/ar.lproj/InfoPlist.strings"
 test -f "$deviceApp/en.lproj/InfoPlist.strings"
+# Check the processed product as resource compilation can drop a localization.
+python3 - "$deviceApp" <<'PY'
+import plistlib, re, subprocess, sys
+from pathlib import Path
+app = Path(sys.argv[1])
+info = plistlib.loads((app / "Info.plist").read_bytes())
+key = "NSBluetoothAlwaysUsageDescription"
+assert info.get("UILaunchScreen", {}).get("UIColorName") == "Launch"
+assert "UIApplicationSceneManifest" in info
+assert not {"bluetooth-central", "bluetooth-peripheral"}.intersection(info.get("UIBackgroundModes", []))
+assert "Bluetooth" in info[key] and "Google Cast" in info[key]
+for lang in ("en", "ar"):
+    strings = app / (lang + ".lproj") / "InfoPlist.strings"
+    decoded = subprocess.check_output(["plutil", "-convert", "xml1", "-o", "-", str(strings)])
+    prompt = plistlib.loads(decoded)[key]
+    assert "Google Cast" in prompt
+    if lang == "ar":
+        assert "البلوتوث" in prompt
+    else:
+        assert prompt == info[key]
+sdk = str(info.get("DTSDKName", ""))
+assert re.fullmatch(r"iphoneos(\d+)(?:\.\d+)*", sdk) and int(re.search(r"\d+", sdk).group()) >= 27, sdk
+print("Launch configuration and Cast permission text verified in en and ar on", sdk)
+PY
 test -z "$(find "$deviceApp" \( -name 'Reference.mp4' -o -name 'BridgeCfg.json' \) -print -quit)"
 test -z "$(find "$deviceApp" -name '*.storekit' -print -quit)"
 if LC_ALL=C grep -aq 'ATTA_GALLERY' "$deviceApp/AttaPlayer"; then

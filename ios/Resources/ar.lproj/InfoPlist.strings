@@ -1,3 +1,4 @@
+"NSBluetoothAlwaysUsageDescription" = "عند اختيار جهاز لعرض الفيديو، قد يستخدم Google Cast البلوتوث للعثور على أجهزة التلفزيون والاستقبال المتوافقة القريبة منك.";
 "NSLocalNetworkUsageDescription" = "ابحث عن تلفزيون Google Cast أو اربط ATTA بالكمبيوتر على نفس الواي فاي لمشاركة المشاهدة ومزامنة المفضلة ومواضع الاستكمال.";
 "NSCameraUsageDescription" = "استخدم الكاميرا لمسح رمز ATTA لربط الكمبيوتر أو استقبال بث محلي. صورة الكاميرا تفضل على جهازك.";
 "NSPhotoLibraryAddUsageDescription" = "احفظ في الصور لقطة أو مقطع من فيديو عندك إذن باستخدامه.";

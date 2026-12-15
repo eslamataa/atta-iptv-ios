@@ -1,3 +1,4 @@
+"NSBluetoothAlwaysUsageDescription" = "When you choose a device to play a video, Google Cast may use Bluetooth to find compatible TVs and receivers nearby.";
 "NSLocalNetworkUsageDescription" = "Find a Google Cast TV or connect to ATTA on your Wi-Fi to share playback, favorites and progress.";
 "NSCameraUsageDescription" = "Scan a one-time ATTA code to link a computer or watch a local broadcast. The camera image stays on this device.";
 "NSPhotoLibraryAddUsageDescription" = "Save frames or clips you create from authorized videos to your Photos library.";
