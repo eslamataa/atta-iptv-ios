@@ -1,0 +1,34 @@
+name: Review the annual plan in the iPad simulator
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-store:
+    if: github.repository == 'eslamataa/atta-iptv-ios' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 18
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      ATTA_STORE_ONLY: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Exercise the account UI with the local StoreKit configuration
+        run: |
+          set -euo pipefail
+          if ! command -v xcodegen >/dev/null 2>&1; then brew install xcodegen; fi
+          cp -R ios "$RUNNER_TEMP/ReviewApp"
+          cd "$RUNNER_TEMP/ReviewApp"
+          bash Tools/verify-input.sh
+          python3 -I -B Tools/review-ui.py
+          bash Tools/validate.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: annual-plan
+          path: ${{ runner.temp }}/ReviewApp/BuildOutput/Review/Annual-*.png
+          retention-days: 1
+          if-no-files-found: error
