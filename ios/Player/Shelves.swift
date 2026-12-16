@@ -132,10 +132,11 @@ struct LibraryView: View {
         ScrollView(showsIndicators:false) {
             VStack(alignment:.leading,spacing:4) {
                 Button { selection = .all; query = ""; group = nil } label:{
-                    HStack(spacing:7) {
-                        Mark(size:mini ? 37:narrow ? 32:40)
-                        if !mini { Text(verbatim:"ATTA AI IPTV").font(.system(narrow ? .caption:.subheadline,design:.rounded,weight:.heavy)).lineLimit(1).minimumScaleFactor(0.72) }
+                    Group {
+                        if mini { Mark(size:37) }
+                        else { ATTAWordmark(maxWidth:narrow ? 140:180).offset(y:-3) }
                     }.frame(maxWidth:.infinity,minHeight:50,alignment:mini ? .center:.leading)
+                        .contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityLabel("ATTA AI IPTV").padding(.horizontal,mini ? 0:7).padding(.bottom,7)
                 ForEach(Shelf.allCases,id:\.self) { shelf in
                     railButton(shelf.icon,shelf.name(app.arabic),selected:selection == shelf,mini:mini) {

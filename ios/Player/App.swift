@@ -11,12 +11,12 @@ struct AttaApplication: App {
             ZStack {
                 Color.page.ignoresSafeArea()
                 if session.starting {
-                    VStack(spacing:24) { Mark(size:80); ProgressView().tint(.white) }
+                    VStack(spacing:24) { ATTAWordmark(maxWidth:264); ProgressView().tint(.white) }
                 } else if session.libraryAvailable {
                     LibraryView().proSheet(session,.library)
                 } else {
                     VStack(spacing:18) {
-                        Mark(size:62)
+                        ATTAWordmark(maxWidth:220)
                         Notice()
                         Button(session.t("Open my local library","افتح مكتبتي المحلية")) {
                             Task { await session.perform { try await session.openLocalLibrary() } }
@@ -114,12 +114,25 @@ struct Mark: View {
     }
 }
 
+/// Keep the Latin domain and play triangle fixed while surrounding controls follow Arabic.
+struct ATTAWordmark: View {
+    var maxWidth: CGFloat = 212
+
+    var body: some View {
+        Image("ATTAWordmark")
+            .resizable()
+            .scaledToFit()
+            .frame(maxWidth:maxWidth, maxHeight:maxWidth * 372 / 1964)
+            .environment(\.layoutDirection, .leftToRight)
+            .accessibilityLabel(Text(verbatim:"ATTA AI IPTV"))
+    }
+}
+
 struct BrandBar: View {
     @EnvironmentObject var app: Session
     var body: some View {
         HStack(spacing:10) {
-            Mark(size:41)
-            Text(verbatim:"ATTA AI IPTV").font(.system(.headline,design:.rounded,weight:.heavy)).lineLimit(1).minimumScaleFactor(0.72)
+            ATTAWordmark().offset(y:-3)
             Spacer(minLength:1)
             Button { app.arabic.toggle() } label: {
                 HStack(spacing:6) {
@@ -127,7 +140,7 @@ struct BrandBar: View {
                     Text(verbatim:app.t("العربية","English"))
                 }.font(.subheadline.weight(.medium)).padding(.horizontal,12).frame(minHeight:44)
                     .background(Color.white.opacity(0.07), in: Capsule())
-            }.foregroundStyle(.white).accessibilityIdentifier("switch-language")
+            }.foregroundStyle(.white).layoutPriority(1).accessibilityIdentifier("switch-language")
         }
     }
 }
