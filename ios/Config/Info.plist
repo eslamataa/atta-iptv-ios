@@ -14,6 +14,8 @@
 <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
 <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+<!-- Uses Apple system cryptography. Reassess when introducing cryptography or updating dependencies. -->
+<key>ITSAppUsesNonExemptEncryption</key><false/>
 <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>UILaunchScreen</key><dict><key>UIColorName</key><string>Launch</string></dict>

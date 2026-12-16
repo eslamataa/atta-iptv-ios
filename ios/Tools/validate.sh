@@ -64,6 +64,7 @@ app = Path(sys.argv[1])
 info = plistlib.loads((app / "Info.plist").read_bytes())
 key = "NSBluetoothAlwaysUsageDescription"
 assert info.get("UILaunchScreen", {}).get("UIColorName") == "Launch"
+assert info.get("ITSAppUsesNonExemptEncryption") is False, "Check the export declaration in the device build"
 assert "UIApplicationSceneManifest" in info
 assert not {"bluetooth-central", "bluetooth-peripheral"}.intersection(info.get("UIBackgroundModes", []))
 assert "Bluetooth" in info[key] and "Google Cast" in info[key]
