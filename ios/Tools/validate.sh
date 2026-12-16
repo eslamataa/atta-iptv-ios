@@ -103,9 +103,17 @@ for key,items in json.load(open(os.environ["DEVICE_LIST"]))["devices"].items():
         if d.get("isAvailable") and d["name"].startswith(sys.argv[1]):
             preferred=d["name"].startswith(("iPhone 17 Pro Max","iPad Pro 13-inch (M5)"))
             large="13-inch" in d["name"] or "Pro Max" in d["name"]
+            if os.getenv("ATTA_GUEST_FRAMES")=="1" and os.getenv("ATTA_STORE_ONLY")!="1":
+                # A Pro Max has a single display. A dual display simulator
+                # requires a separate screenshot target and different layout.
+                if sys.argv[1]=="iPhone" and "Pro Max" not in d["name"]:continue
+                if sys.argv[1]=="iPad" and not any(size in d["name"] for size in ("13-inch","12.9-inch")):continue
             options.append((v,preferred,large,d["udid"]))
-if not options:sys.exit(2)
-print(sorted(options)[-1][-1])
+if not options:sys.exit("No compatible "+sys.argv[1]+" simulator available")
+selected=sorted(options)[-1][-1]
+if os.getenv("ATTA_GUEST_FRAMES")=="1":
+    print("Guest QA simulator",next(d["name"] for ds in json.load(open(os.environ["DEVICE_LIST"]))["devices"].values() for d in ds if d["udid"]==selected),file=sys.stderr)
+print(selected)
 PY
 }
 PHONE="$(pick iPhone)"
@@ -148,7 +156,7 @@ if [[ "${ATTA_GUEST_FRAMES:-0}" == 1 ]]; then
         mv "$folder/FrameOrientation" "$FRAMES/$family-before-$lang"
       fi
       SIMCTL_CHILD_ATTA_GALLERY=0 xcrun simctl launch --terminate-running-process "$sim" "$BUNDLE" -language "$lang" -AppleLanguages "($lang)"
-      for attempt in {1..120};do
+      for attempt in {1..240};do
         [[ ! -s "$folder/FrameOrientation" ]] || break
         sleep 0.25
       done

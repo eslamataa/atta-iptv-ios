@@ -16,7 +16,7 @@ jobs:
     name: Device build and iOS simulator
     if: github.repository == 'eslamataa/atta-iptv-ios' && github.ref == 'refs/heads/main'
     runs-on: xcode-27
-    timeout-minutes: 24
+    timeout-minutes: 35
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
       HOMEBREW_NO_INSTALL_CLEANUP: '1'
