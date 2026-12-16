@@ -126,6 +126,60 @@ if [[ "${ATTA_STORE_ONLY:-0}" == 1 ]]; then
   exit 0
 fi
 grep -Eq 'Executed [1-9][0-9]* tests?, with 0 failures' "$OUT/tests.txt"
+# Guest-only visual verification on a hosted CI simulator. Capture the actual
+# app at its native display size. No account, gallery enrollment or test grant.
+if [[ "${ATTA_GUEST_FRAMES:-0}" == 1 ]]; then
+  [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]
+  [[ "${ATTA_TEST_LINK:-0}" == 0 && "${ATTA_TEST_DESKTOP:-0}" == 0 ]]
+  APP="$ROOT/DerivedData/Build/Products/Debug-iphonesimulator/AttaPlayer.app"
+  BUNDLE=com.attaproductlabs.iptv.ios
+  [[ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")" == "$BUNDLE" ]]
+  FRAMES="$(mktemp -d "$RUNNER_TEMP/atta-screens.XXXXXXXX")"
+  capture_home() {
+    local sim="$1" family="$2" lang folder frame degrees w h attempt
+    xcrun simctl install "$sim" "$APP"
+    xcrun simctl status_bar "$sim" override --time '9:41' --batteryState charged --batteryLevel 100 >/dev/null || true
+    folder="$(xcrun simctl get_app_container "$sim" "$BUNDLE" data)/Documents"
+    for lang in en ar;do
+      frame="$FRAMES/$family-$lang.png"
+      [[ ! -e "$frame" ]]
+      # The app records its own scene orientation in DEBUG simulator builds.
+      if [[ -f "$folder/FrameOrientation" && ! -L "$folder/FrameOrientation" ]]; then
+        mv "$folder/FrameOrientation" "$FRAMES/$family-before-$lang"
+      fi
+      SIMCTL_CHILD_ATTA_GALLERY=0 xcrun simctl launch --terminate-running-process "$sim" "$BUNDLE" -language "$lang" -AppleLanguages "($lang)"
+      for attempt in {1..120};do
+        [[ ! -s "$folder/FrameOrientation" ]] || break
+        sleep 0.25
+      done
+      [[ -s "$folder/FrameOrientation" && ! -f "$folder/Gallery-en-library" ]]
+      degrees="$(cat "$folder/FrameOrientation")"
+      [[ "$degrees" == 90 || "$degrees" == 270 ]]
+      sleep 3
+      xcrun simctl io "$sim" screenshot "$frame"
+      w="$(sips -g pixelWidth "$frame" | awk '/pixelWidth/ {print $2}')"
+      h="$(sips -g pixelHeight "$frame" | awk '/pixelHeight/ {print $2}')"
+      if [[ "$w" -lt "$h" ]];then sips -r "$degrees" "$frame" >/dev/null;fi
+      w="$(sips -g pixelWidth "$frame" | awk '/pixelWidth/ {print $2}')"
+      h="$(sips -g pixelHeight "$frame" | awk '/pixelHeight/ {print $2}')"
+      [[ "$w" -gt "$h" && "$h" -ge 1000 ]]
+      echo "Guest library $family $lang $w x $h"
+      xcrun simctl terminate "$sim" "$BUNDLE"
+    done
+    if cmp -s "$FRAMES/$family-ar.png" "$FRAMES/$family-en.png"; then echo "Duplicate locale image"; exit 1; fi
+    xcrun simctl shutdown "$sim"
+  }
+  capture_home "$PHONE" iphone
+  TABLET="$(pick iPad)"
+  xcrun simctl bootstatus "$TABLET" -b
+  sleep 12
+  capture_home "$TABLET" ipad
+  (
+    cd "$FRAMES"
+    /usr/bin/zip -q -X "$OUT/Guest-frames.zip" iphone-en.png iphone-ar.png ipad-en.png ipad-ar.png
+  )
+  (cd "$OUT" && shasum -a 256 Guest-frames.zip > Guest-frames.sha256)
+fi
 cd "$OUT"
 shasum -a 256 ATTA-iOS-unsigned-device.zip > SHA256SUMS.txt
 cat SHA256SUMS.txt

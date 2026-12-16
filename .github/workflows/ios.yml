@@ -1,6 +1,11 @@
 name: ATTA iOS verification
 on:
   workflow_dispatch:
+    inputs:
+      guest_frames:
+        description: Verify guest layout on iPhone and iPad and encrypt the four simulator captures
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -17,6 +22,7 @@ jobs:
       HOMEBREW_NO_INSTALL_CLEANUP: '1'
       ATTA_TEST_LINK: '0'
       ATTA_TEST_DESKTOP: '0'
+      ATTA_GUEST_FRAMES: ${{ inputs.guest_frames && '1' || '0' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -38,6 +44,8 @@ jobs:
           path: |
             ios/BuildOutput/ATTA-iOS.sealed
             ios/BuildOutput/SHA256SUMS.txt
+            ios/BuildOutput/Guest-frames.sealed
+            ios/BuildOutput/Guest-frames.sha256
           retention-days: 1
           if-no-files-found: error
   store:
