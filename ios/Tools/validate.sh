@@ -162,15 +162,23 @@ if [[ "${ATTA_GUEST_FRAMES:-0}" == 1 ]]; then
       done
       [[ -s "$folder/FrameOrientation" && ! -f "$folder/Gallery-en-library" ]]
       degrees="$(cat "$folder/FrameOrientation")"
-      [[ "$degrees" == 90 || "$degrees" == 270 ]]
+      case "$family:$degrees" in
+        iphone:90|iphone:270|ipad:90|ipad:270|ipad:0|ipad:180) ;;
+        *) echo "Invalid scene for $family";return 1 ;;
+      esac
       sleep 3
       xcrun simctl io "$sim" screenshot "$frame"
       w="$(sips -g pixelWidth "$frame" | awk '/pixelWidth/ {print $2}')"
       h="$(sips -g pixelHeight "$frame" | awk '/pixelHeight/ {print $2}')"
-      if [[ "$w" -lt "$h" ]];then sips -r "$degrees" "$frame" >/dev/null;fi
+      # A multitasking iPad window can stay upright. Preserve its native layout.
+      if [[ "$w" -lt "$h" && "$degrees" != 0 ]];then sips -r "$degrees" "$frame" >/dev/null;fi
       w="$(sips -g pixelWidth "$frame" | awk '/pixelWidth/ {print $2}')"
       h="$(sips -g pixelHeight "$frame" | awk '/pixelHeight/ {print $2}')"
-      [[ "$w" -gt "$h" && "$h" -ge 1000 ]]
+      case "$family:$w:$h" in
+        iphone:2868:1320|iphone:2796:1290|iphone:2736:1260) ;;
+        ipad:2752:2064|ipad:2064:2752|ipad:2732:2048|ipad:2048:2732) ;;
+        *) echo "Unexpected $family screenshot: $w x $h";return 1 ;;
+      esac
       echo "Guest library $family $lang $w x $h"
       xcrun simctl terminate "$sim" "$BUNDLE"
     done

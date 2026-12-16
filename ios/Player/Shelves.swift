@@ -91,9 +91,36 @@ private struct Filter: Equatable {
     }
 }
 
+// Measure the free area after the sidebar and toolbar, including split windows.
+struct LibraryWelcomeLayout {
+    let split: Bool
+    let paired: Bool
+    let width: CGFloat
+    let gap: CGFloat
+    let inset: CGFloat
+    let artworkWidth: CGFloat
+
+    init(size: CGSize, type: DynamicTypeSize) {
+        let standard = type <= .xLarge
+        let sideBySide = standard && size.height < 560 && size.width >= 475
+        let small = size.height < 350
+        let padding:CGFloat = sideBySide ? (small ? 10:16):(size.width < 420 ? 12:24)
+        let room = max(0, size.width - 2 * padding)
+        let panel = min(room, sideBySide ? 920:800)
+        let space:CGFloat = sideBySide ? (small ? 14:24):20
+        split = sideBySide
+        paired = standard && !sideBySide && panel >= 555 && size.height < 960
+        inset = padding
+        gap = space
+        width = panel
+        artworkWidth = sideBySide ? min((panel - space) * 0.48, max(170, (size.height - 120) * 2.08)) : panel
+    }
+}
+
 struct LibraryView: View {
     @EnvironmentObject var app: Session
     @Environment(\.verticalSizeClass) private var height
+    @Environment(\.dynamicTypeSize) private var welcomeType
     @State private var selection = Shelf.all
     @State private var group: String?
     @State private var query = ""
@@ -340,31 +367,77 @@ struct LibraryView: View {
             Button(app.t("Clear history","مسح السجل"),role:.destructive) { Task { await app.perform { try await app.clearHistory() } } }
         }
     }
+    private func welcomeStory(_ plan: LibraryWelcomeLayout) -> some View {
+        VStack(alignment:.leading,spacing:plan.split ? 9:16) {
+            Image("Orbit").resizable().scaledToFit()
+                .clipShape(.rect(cornerRadius:plan.split ? 16:22))
+                .overlay(RoundedRectangle(cornerRadius:plan.split ? 16:22).stroke(.white.opacity(0.12),lineWidth:1))
+                .accessibilityHidden(true)
+            Text(app.t("Make this your library.","ابدأ مكتبتك."))
+                .font(plan.split ? .title2.bold():.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+            Text(app.t("Add your playlist or try a sample. Your library stays encrypted on this device.",
+                       "أضف قائمتك أو جرّب مقطعًا. تبقى مكتبتك مشفّرة على هذا الجهاز."))
+                .font(plan.split ? .subheadline:.body).foregroundStyle(Color.quiet).lineSpacing(2)
+        }.frame(width:plan.artworkWidth,alignment:.leading).fixedSize(horizontal:false,vertical:true)
+    }
+    private var addPlaylist: some View {
+        Button { app.route = .sources } label: {
+            Label(app.t("Add a playlist","أضف قائمة تشغيل"),systemImage:"plus")
+        }.buttonStyle(BlueButton())
+    }
+    private var connectProvider: some View {
+        Button { app.route = .provider } label: {
+            Label(app.t("Connect a subscription","أضف اشتراكك"),systemImage:"person.text.rectangle")
+        }.buttonStyle(BlueButton(plain:true))
+    }
+    private var previewSample: some View {
+        Button { app.openTitle(.demo,within:[.demo]) } label: {
+            Label(app.t("Watch the preview","شاهد المعاينة"),systemImage:"play.fill")
+        }.buttonStyle(BlueButton(plain:true))
+    }
+    private var trySamples: some View {
+        Button { Task { await app.perform { try await app.addSamples() } } } label: {
+            Label(app.t("Try the 5 sample clips","جرّب قائمة من ٥ مقاطع"),systemImage:"rectangle.stack.fill")
+        }.buttonStyle(BlueButton(plain:true)).disabled(app.working)
+    }
+    private func welcomeActions(_ plan: LibraryWelcomeLayout) -> some View {
+        VStack(spacing:plan.split ? 9:13) {
+            if plan.paired {
+                HStack(spacing:13) { addPlaylist; connectProvider }
+                HStack(spacing:13) { previewSample; trySamples }
+            } else {
+                addPlaylist
+                connectProvider
+                previewSample
+                trySamples
+            }
+            if let grant = app.license {
+                Text((grant.plan == "trial" ? app.t("Pro trial through ","تجربة Pro حتى "):app.t("Access through ","الترخيص حتى "))+app.date(grant.until))
+                    .font(.footnote.weight(.medium)).foregroundStyle(Color.ice).frame(maxWidth:.infinity)
+            }
+        }.fixedSize(horizontal:false,vertical:true)
+    }
     private var empty: some View {
-        ScrollView {
-            VStack(alignment:.leading,spacing:18) {
-                Color.surface.frame(height:180).overlay { Image("Orbit").resizable().scaledToFill() }
-                    .clipped().clipShape(.rect(cornerRadius:22))
-                Text(app.t("Make this your library.","ابدأ مكتبتك.")).font(.largeTitle.bold())
-                Text(app.t("Open a playlist file or paste a secure link from your provider. Lists and watch history stay encrypted on this device.",
-                           "افتح ملف قائمة أو الصق رابطًا آمنًا من مزوّدك. القوائم وسجل المشاهدة محفوظان مشفّرين على جهازك."))
-                    .foregroundStyle(Color.quiet).lineSpacing(4)
-                Button { app.route = .sources } label: { Label(app.t("Add a playlist","أضف قائمة تشغيل"),systemImage:"plus") }
-                    .buttonStyle(BlueButton())
-                Button { app.route = .provider } label: {
-                    Label(app.t("Connect a subscription","أضف اشتراكك"),systemImage:"person.text.rectangle")
-                }.buttonStyle(BlueButton(plain:true))
-                Button { app.openTitle(.demo,within:[.demo]) } label: {
-                    Label(app.t("Watch the preview","شاهد المعاينة"),systemImage:"play.fill")
-                }.buttonStyle(BlueButton(plain:true))
-                Button { Task { await app.perform { try await app.addSamples() } } } label: {
-                    Label(app.t("Try the 5 sample clips","جرّب قائمة من ٥ مقاطع"),systemImage:"rectangle.stack.fill")
-                }.buttonStyle(BlueButton(plain:true)).disabled(app.working)
-                if let grant = app.license {
-                    Text((grant.plan == "trial" ? app.t("Pro trial through ","تجربة Pro حتى "):app.t("Access through ","الترخيص حتى "))+app.date(grant.until))
-                        .font(.footnote.weight(.medium)).foregroundStyle(Color.ice).frame(maxWidth:.infinity)
+        GeometryReader { area in
+            let plan = LibraryWelcomeLayout(size:area.size,type:welcomeType)
+            ScrollView {
+                Group {
+                    if plan.split {
+                        HStack(alignment:.center,spacing:plan.gap) {
+                            welcomeStory(plan)
+                            welcomeActions(plan)
+                        }
+                    } else {
+                        VStack(alignment:.leading,spacing:plan.gap) {
+                            welcomeStory(plan)
+                            welcomeActions(plan)
+                        }
+                    }
                 }
-            }.frame(maxWidth:570).padding(20).frame(maxWidth:.infinity)
+                .frame(width:plan.width)
+                .padding(.vertical,plan.inset)
+                .frame(maxWidth:.infinity,minHeight:area.size.height,alignment:.center)
+            }.scrollBounceBehavior(.basedOnSize)
         }
     }
 
